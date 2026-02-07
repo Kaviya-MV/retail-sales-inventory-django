@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Sales Reports</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="container mt-5">
+    <h1 class="text-center mb-4">Sales Reports</h1>
+
+    <div class="card mb-3 p-3">
+        <h2>Today's Sales</h2>
+        <p class="fs-4">Total: ₹{{ daily_total }}</p>
+    </div>
+
+    <div class="card mb-3 p-3">
+        <h2>This Month Sales</h2>
+        <p class="fs-4">Total: ₹{{ monthly_total }}</p>
+    </div>
+
+    <div class="card p-3">
+        <h2>Low Stock Products</h2>
+        <ul class="list-group">
+            {% for product in low_stock_products %}
+                <li class="list-group-item">{{ product.name }} - {{ product.quantity }}</li>
+            {% empty %}
+                <li class="list-group-item">No low stock products</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="card p-3 mt-4">
+        <h2>Sales History</h2>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Sale ID</th>
+                    <th>Date</th>
+                    <th>Total Amount</th>
+                    <th>Items Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in all_sales %}
+                <tr>
+                    <td>{{ sale.id }}</td>
+                    <td>{{ sale.created_at|date:"d M Y H:i" }}</td>
+                    <td>₹{{ sale.total_amount }}</td>
+                    <td>{{ sale.saleitem_set.count }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No sales yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Charts -->
+    <div class="card p-3 mt-4">
+        <h3>Daily Sales (Last 7 Days)</h3>
+        <canvas id="dailyChart"></canvas>
+    </div>
+
+    <div class="card p-3 mt-4">
+        <h3>Monthly Sales (Last 6 Months)</h3>
+        <canvas id="monthlyChart"></canvas>
+    </div>  
+
+    {{ daily_labels|json_script:"daily-labels" }}
+    {{ daily_totals|json_script:"daily-totals" }}
+    {{ monthly_labels|json_script:"monthly-labels" }}
+    {{ monthly_totals|json_script:"monthly-totals" }}
+
+    <script>
+    const dailyLabels = JSON.parse(
+        document.getElementById('daily-labels').textContent
+    );
+    const dailyTotals = JSON.parse(
+        document.getElementById('daily-totals').textContent
+    );
+    const monthlyLabels = JSON.parse(
+        document.getElementById('monthly-labels').textContent
+    );
+    const monthlyTotals = JSON.parse(
+        document.getElementById('monthly-totals').textContent
+    );
+
+    // Daily chart
+    new Chart(document.getElementById('dailyChart'), {
+        type: 'bar',
+        data: {
+            labels: dailyLabels,
+            datasets: [{
+                label: 'Daily Sales',
+                data: dailyTotals
+            }]
+        }
+    });
+
+    // Monthly chart
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'line',
+        data: {
+            labels: monthlyLabels,
+            datasets: [{
+                label: 'Monthly Sales',
+                data: monthlyTotals,
+                fill: true
+            }]
+        }
+    });
+</script>
+
+
+    
+</body>
+
+</html>
